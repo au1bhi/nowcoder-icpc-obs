@@ -1,0 +1,11 @@
+# 统一按 LF 检出，避免 WSL 里执行 shell 脚本时报 \r 错误
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.mp4 binary
+*.mkv binary
+*.flv binary

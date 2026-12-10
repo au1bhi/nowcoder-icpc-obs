@@ -1,0 +1,11 @@
+[project]
+name = "nowcoder-icpc-obs"
+version = "0.1.0"
+description = "将牛客公开 ACM 赛制比赛接入 ICPC Tools 与 OBS"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+dependencies = []
+
+[tool.uv]
+package = false

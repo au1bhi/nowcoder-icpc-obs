@@ -1,8 +1,13 @@
+# uv / Python
 __pycache__/
 *.py[cod]
+.venv/
+*.egg-info/
+dist/
+
+# 运行时产物
 /data/
 /build/
-/.venv/
 *.log
 *.mkv
 *.mp4
