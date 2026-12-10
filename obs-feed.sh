@@ -32,12 +32,14 @@ cleanup() {
   [[ -z $presenter_pid ]] || kill "$presenter_pid" 2>/dev/null || true
   [[ -z $xvfb_pid ]] || kill "$xvfb_pid" 2>/dev/null || true
   rm -f -- "$runtime/Xauthority"
+  find "$runtime/java" -depth -delete
   rmdir -- "$runtime"
 }
 trap cleanup EXIT
 trap 'exit 143' TERM
 trap 'exit 130' INT
 
+mkdir "$runtime/java"
 export DISPLAY=$display XAUTHORITY="$runtime/Xauthority"
 unset WAYLAND_DISPLAY
 export XDG_SESSION_TYPE=x11
@@ -53,7 +55,9 @@ for _ in {1..30}; do
 done
 xdpyinfo >/dev/null
 
-"$directory/show.sh" "$contest" "$screen" 1 &
+# ICPC Tools 2.7.1444 can race when simultaneous clients create a shared cache.
+JAVA_TOOL_OPTIONS="${JAVA_TOOL_OPTIONS:+$JAVA_TOOL_OPTIONS }\"-Djava.io.tmpdir=$runtime/java\"" \
+  "$directory/show.sh" "$contest" "$screen" 1 &
 presenter_pid=$!
 for _ in {1..50}; do
   if xwininfo -root -tree | awk '/Presentations - / {found=1} END {exit !found}'; then break; fi

@@ -61,15 +61,20 @@ python3 bridge.py 142750 --once --freeze-minutes 90
 
 ## OBS 导播与直播
 
-保持桥接器运行。启动三个本机视频源，然后生成可导入的 OBS 场景集合。
-
-```bash
-# 此终端也需要设置 ICPC_PRESENTER_DIR
-./obs-feeds.sh 142750
-```
+先生成可导入的 OBS 场景集合。
 
 ```bash
 python3 obs/make_scene.py --title "牛客 ACM 比赛"
+```
+
+设置好 `ICPC_PRESENTER_DIR` 后，用会话启动器打开 OBS。它会启动本场比赛的桥接和三路视频源，等 OBS 退出后自动停止这些后台进程。使用前先退出已打开的 OBS 实例。
+
+```bash
+# 原生 OBS
+python3 obs_session.py 142750
+
+# Flatpak OBS
+python3 obs_session.py 142750 --obs-command flatpak run com.obsproject.Studio
 ```
 
 1. 在 OBS 选择「场景集合 → 导入」，打开 `build/Nowcoder-Control.json`，再切换到「牛客 · 导播」。
@@ -80,6 +85,16 @@ python3 obs/make_scene.py --title "牛客 ACM 比赛"
 默认三路分别发送到本机 UDP **17660–17662**。如需避开端口冲突，启动脚本时设置 `NOWCODER_OBS_BASE_PORT`，同时给场景生成器传入相同的 `--base-port`。虚拟显示器编号默认从 `:195` 开始，可用 `NOWCODER_OBS_BASE_DISPLAY` 修改。发送器只采集虚拟显示器里的 Presenter 画面，麦克风可在 OBS 单独添加。
 
 一组经过 OBS 本地录制验证的输出设置为 **H.264、恒定 5000 kbps、关键帧 2 秒、AAC 160 kbps / 48 kHz**。本地录制可选择 MKV。编码器可按设备在 OBS 中选用硬件 H.264 或 x264。
+
+### 手动启动与停止
+
+也可以在两个终端分别运行 `python3 bridge.py 142750` 和 `./obs-feeds.sh 142750`，再单独打开 OBS。这种方式下，退出 OBS 后要在两个终端分别按 Ctrl+C。三路 FFmpeg 会持续采集和编码，直到视频发送器停止。
+
+如果曾用 `systemd-run --user` 按本机示例创建过这两个服务，可以这样停止。
+
+```bash
+systemctl --user stop nowcoder-obs-feed.service nowcoder-icpc-demo.service
+```
 
 ## 数据范围
 

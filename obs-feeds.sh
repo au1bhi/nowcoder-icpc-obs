@@ -23,7 +23,8 @@ if [[ ! $base_display =~ ^[0-9]{1,5}$ || ! $base_port =~ ^[0-9]{1,5}$ ]] ||
 fi
 screens=(scoreboard queue clock)
 for i in "${!screens[@]}"; do
-  NOWCODER_OBS_DISPLAY=":$((10#$base_display + i))" NOWCODER_OBS_PORT="$((10#$base_port + i))"     "$directory/obs-feed.sh" "$contest" "${screens[i]}" &
+  NOWCODER_OBS_DISPLAY=":$((10#$base_display + i))" NOWCODER_OBS_PORT="$((10#$base_port + i))" \
+    "$directory/obs-feed.sh" "$contest" "${screens[i]}" &
   pids+=("$!")
 done
 # If a sender stops unexpectedly, let systemd restart the group.
