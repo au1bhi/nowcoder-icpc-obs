@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+/data/
+/build/
+/.venv/
+*.log
+*.mkv
+*.mp4
+*.flv
+.env
+service.json
