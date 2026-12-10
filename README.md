@@ -14,18 +14,25 @@ flowchart LR
 
 ## 安装
 
-桥接器使用 **Python 3.10+** 标准库。分别下载并解压 Presenter 和 Resolver。展示脚本按 **ICPC Tools 2.7.1444** 的画面编号配置，OBS 导播验证于 Ubuntu 24.04 和 OBS Studio 33。 [ICPC Tools 官网](https://tools.icpc.global/)
+桥接器使用 **Python 3.10+** 标准库，由 **uv** 管理解释器、依赖和虚拟环境。分别下载并解压 Presenter 和 Resolver。展示脚本按 **ICPC Tools 2.7.1444** 的画面编号配置，OBS 导播验证于 Ubuntu 24.04 和 OBS Studio 33。 [ICPC Tools 官网](https://tools.icpc.global/)
 
 ```bash
 git clone https://github.com/au1bhi/nowcoder-icpc-obs.git
 cd nowcoder-icpc-obs
+uv sync
 export ICPC_PRESENTER_DIR="$HOME/icpctools/presentation"
+```
+
+`uv sync` 按 `uv.lock` 在项目内创建 `.venv`。本项目只用标准库，没有第三方依赖；新增依赖用 `uv add 包名`，开发依赖用 `uv add --dev 包名`。还没装 uv 时先执行：
+
+```bash
+curl -LsSf https://astral.sh/uv/install.sh | sh
 ```
 
 将 `ICPC_PRESENTER_DIR` 改成包含 `standalone.sh` 的 Presentation Client 目录。ICPC Tools 需要 Java。只跑桥接器和导出，无需安装 OBS、FFmpeg 或 Xvfb。Linux 下要运行 OBS 视频发送器，可安装这些依赖。
 
 ```bash
-sudo apt install python3 default-jre curl xvfb xauth x11-utils util-linux ffmpeg fonts-noto-cjk
+sudo apt install default-jre curl xvfb xauth x11-utils util-linux ffmpeg fonts-noto-cjk
 ```
 
 FFmpeg 需要 `x11grab` 输入和 `libx264` 编码器。可用 `FFMPEG_BIN` 和 `XVFB_BIN` 指定二进制路径。如需为 ICPC Tools 指定中文字体，可将 `ICPC_FONT` 设为本地字体文件路径。
@@ -35,7 +42,7 @@ FFmpeg 需要 `x11grab` 输入和 `libx264` 编码器。可用 `FFMPEG_BIN` 和 
 在第一个终端启动桥接器。下面用已结束的公开赛 `142750` 演示。接入正式比赛时传入对应的 ID 或牛客比赛链接。 [牛客示例赛](https://ac.nowcoder.com/acm/contest/142750)
 
 ```bash
-python3 bridge.py 142750
+uv run python bridge.py 142750
 ```
 
 题目、正式榜和比赛提交公开后，桥接器会同步提交时间、评测状态和结果。在运行中的比赛里，每轮结束后默认等待 12 秒再更新。Presenter 读取本机 Contest API。
@@ -53,7 +60,7 @@ export ICPC_PRESENTER_DIR="$HOME/icpctools/presentation"
 桥接器收到完整的已公开赛果后，会在 `data/nowcoder-比赛ID/event-feed.ndjson` 写出 Resolver 文件。历史比赛可用 `--once` 导出后退出。对未封榜的示例赛，可加 `--freeze-minutes 90` 演示赛后揭晓。
 
 ```bash
-python3 bridge.py 142750 --once --freeze-minutes 90
+uv run python bridge.py 142750 --once --freeze-minutes 90
 ~/icpctools/resolver/resolver.sh "$PWD/data/nowcoder-142750-freeze90/event-feed.ndjson"
 ```
 
@@ -64,17 +71,17 @@ python3 bridge.py 142750 --once --freeze-minutes 90
 先生成可导入的 OBS 场景集合。
 
 ```bash
-python3 obs/make_scene.py --title "牛客 ACM 比赛"
+uv run python obs/make_scene.py --title "牛客 ACM 比赛"
 ```
 
 设置好 `ICPC_PRESENTER_DIR` 后，用会话启动器打开 OBS。它会启动本场比赛的桥接和三路视频源，等 OBS 退出后自动停止这些后台进程。使用前先退出已打开的 OBS 实例。
 
 ```bash
 # 原生 OBS
-python3 obs_session.py 142750
+uv run python obs_session.py 142750
 
 # Flatpak OBS
-python3 obs_session.py 142750 --obs-command flatpak run com.obsproject.Studio
+uv run python obs_session.py 142750 --obs-command flatpak run com.obsproject.Studio
 ```
 
 1. 在 OBS 选择「场景集合 → 导入」，打开 `build/Nowcoder-Control.json`，再切换到「牛客 · 导播」。
@@ -88,7 +95,7 @@ python3 obs_session.py 142750 --obs-command flatpak run com.obsproject.Studio
 
 ### 手动启动与停止
 
-也可以在两个终端分别运行 `python3 bridge.py 142750` 和 `./obs-feeds.sh 142750`，再单独打开 OBS。这种方式下，退出 OBS 后要在两个终端分别按 Ctrl+C。三路 FFmpeg 会持续采集和编码，直到视频发送器停止。
+也可以在两个终端分别运行 `uv run python bridge.py 142750` 和 `./obs-feeds.sh 142750`，再单独打开 OBS。这种方式下，退出 OBS 后要在两个终端分别按 Ctrl+C。三路 FFmpeg 会持续采集和编码，直到视频发送器停止。
 
 如果曾用 `systemd-run --user` 按本机示例创建过这两个服务，可以这样停止。
 
@@ -106,7 +113,7 @@ systemctl --user stop nowcoder-obs-feed.service nowcoder-icpc-demo.service
 ## 开发验证
 
 ```bash
-python3 -m unittest discover -s tests -v
+uv run python -m unittest discover -s tests -v
 for script in show.sh obs-feed.sh obs-feeds.sh; do bash -n "$script"; done
 ```
 
